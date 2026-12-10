@@ -1,0 +1,468 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum PromotionType {
+  percentage
+  fixed
+  bundle
+  free_assessment
+}
+
+enum PromotionPlacement {
+  topbar
+  hero
+  plans
+  popup
+}
+
+enum PromotionCtaTarget {
+  whatsapp
+  booking
+  url
+}
+
+enum PromotionStatus {
+  draft
+  scheduled
+  active
+  paused
+  expired
+}
+
+enum ServiceModality {
+  online
+  in_person
+  hybrid
+}
+
+enum PostStatus {
+  draft
+  published
+  archived
+}
+
+enum LeadStatus {
+  new
+  contacted
+  archived
+}
+
+enum PromotionEventType {
+  view
+  click
+  redeem
+}
+
+enum BookingStatus {
+  pending_deposit
+  confirmed
+  cancelled
+}
+
+enum PaymentProvider {
+  wompi
+  paypal
+}
+
+enum PaymentStatus {
+  pending
+  approved
+  declined
+  voided
+  error
+  refunded
+}
+
+enum WhatsAppQuickReplyCategory {
+  greeting
+  pricing
+  booking
+  payment
+  faq
+  general
+}
+
+enum WhatsAppConversationStatus {
+  bot
+  human
+  closed
+}
+
+enum WhatsAppMessageDirection {
+  inbound
+  outbound
+}
+
+enum WhatsAppMessageSender {
+  user
+  ai_bot
+  admin
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  passwordHash  String
+  role          UserRole       @default(EDITOR)
+  refreshTokens RefreshToken[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+
+  @@index([deletedAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Promotion {
+  id          String               @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  type        PromotionType
+  value       Float
+  startsAt    DateTime
+  endsAt      DateTime
+  maxUses     Int?
+  code        String?
+  placements  PromotionPlacement[]
+  image       Json?
+  ctaLabel    String
+  ctaTarget   PromotionCtaTarget
+  status      PromotionStatus      @default(draft)
+  services    PromotionService[]
+  uses        PromotionUse[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  deletedAt   DateTime?
+
+  @@index([status])
+  @@index([startsAt, endsAt])
+  @@index([deletedAt])
+}
+
+model PromotionService {
+  promotionId String    @db.Uuid
+  serviceId   String    @db.Uuid
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  service     Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@id([promotionId, serviceId])
+}
+
+model PromotionUse {
+  id          String             @id @default(uuid()) @db.Uuid
+  promotionId String             @db.Uuid
+  promotion   Promotion          @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  event       PromotionEventType @default(view)
+  code        String?
+  source      String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+
+  @@index([promotionId, event])
+  @@index([createdAt])
+}
+
+model Service {
+  id              String             @id @default(uuid()) @db.Uuid
+  title           String
+  slug            String             @unique
+  summary         String
+  description     String
+  durationMinutes Int
+  priceAmount     Int
+  priceCurrency   String             @default("COP")
+  modality        ServiceModality
+  image           Json?
+  seo             Json
+  isActive        Boolean            @default(true)
+  order           Int                @default(0)
+  promotions      PromotionService[]
+  testimonials    Testimonial[]
+  leads           Lead[]
+  payments        PaymentTransaction[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  deletedAt       DateTime?
+
+  @@index([slug])
+  @@index([isActive, order])
+  @@index([deletedAt])
+}
+
+model Plan {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String
+  slug          String    @unique
+  description   String
+  sessionsCount Int
+  priceAmount   Int
+  priceCurrency String    @default("COP")
+  features      String[]
+  serviceIds    String[]  @db.Uuid
+  isFeatured    Boolean   @default(false)
+  isActive      Boolean   @default(true)
+  order         Int       @default(0)
+  payments      PaymentTransaction[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([slug])
+  @@index([isActive, order])
+  @@index([deletedAt])
+}
+
+model Testimonial {
+  id           String    @id @default(uuid()) @db.Uuid
+  authorName   String
+  authorRole   String?
+  content      String
+  rating       Int
+  serviceId    String?   @db.Uuid
+  service      Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  consentGiven Boolean   @default(true)
+  consentDate  DateTime  @default(now())
+  isPublished  Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  @@index([isPublished])
+  @@index([deletedAt])
+}
+
+model Post {
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String     @unique
+  excerpt     String
+  content     String
+  coverImage  Json?
+  tags        String[]
+  status      PostStatus @default(draft)
+  seo         Json
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  @@index([slug])
+  @@index([status, publishedAt])
+  @@index([deletedAt])
+}
+
+model Faq {
+  id          String    @id @default(uuid()) @db.Uuid
+  question    String
+  answer      String
+  category    String?
+  order       Int       @default(0)
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([isPublished, order])
+  @@index([deletedAt])
+}
+
+model Media {
+  id        String    @id @default(uuid()) @db.Uuid
+  url       String
+  width     Int
+  height    Int
+  alt       String
+  variants  Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([deletedAt])
+}
+
+model Settings {
+  id             String    @id @default("singleton")
+  whatsapp       String
+  city           String
+  modality       String
+  schedule       String
+  socials        Json
+  curtainEnabled Boolean   @default(false)
+  seo            Json
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+}
+
+model HomeContent {
+  id           String    @id @default("singleton")
+  heroTitle    String
+  heroSubtitle String
+  heroCtaLabel String
+  heroImage    Json?
+  bioTitle     String
+  bioContent   String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+}
+
+model Lead {
+  id              String               @id @default(uuid()) @db.Uuid
+  name            String
+  contact         String
+  message         String
+  serviceId       String?              @db.Uuid
+  service         Service?             @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  source          String?
+  status          LeadStatus           @default(new)
+  bookingStatus   BookingStatus        @default(pending_deposit)
+  appointmentSlot String?
+  confirmedAt     DateTime?
+  dataConsent     Boolean
+  consentAt       DateTime
+  payments        PaymentTransaction[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  deletedAt       DateTime?
+
+  @@index([status, createdAt])
+  @@index([bookingStatus])
+  @@index([deletedAt])
+}
+
+model PageVisit {
+  id        String    @id @default(uuid()) @db.Uuid
+  path      String
+  device    String
+  country   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([device])
+  @@index([country])
+  @@index([createdAt])
+}
+
+model WhatsAppQuickReply {
+  id        String                     @id @default(uuid()) @db.Uuid
+  title     String
+  shortcut  String                     @unique
+  category  WhatsAppQuickReplyCategory @default(general)
+  content   String
+  isActive  Boolean                    @default(true)
+  order     Int                        @default(0)
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+  deletedAt DateTime?
+
+  @@index([category, isActive])
+  @@index([deletedAt])
+}
+
+model WhatsAppConversation {
+  id            String                     @id @default(uuid()) @db.Uuid
+  phoneNumber   String                     @unique
+  contactName   String?
+  aiEnabled     Boolean                    @default(true)
+  status        WhatsAppConversationStatus @default(bot)
+  lastMessageAt DateTime                   @default(now())
+  messages      WhatsAppMessage[]
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  deletedAt     DateTime?
+
+  @@index([status, lastMessageAt])
+  @@index([deletedAt])
+}
+
+model WhatsAppMessage {
+  id                String                   @id @default(uuid()) @db.Uuid
+  conversationId    String                   @db.Uuid
+  conversation      WhatsAppConversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  externalMessageId String?                  @unique
+  direction         WhatsAppMessageDirection
+  sender            WhatsAppMessageSender
+  body              String
+  metadata          Json?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  deletedAt         DateTime?
+
+  @@index([conversationId, createdAt])
+}
+
+model PaymentTransaction {
+  id                String          @id @default(uuid()) @db.Uuid
+  reference         String          @unique
+  idempotencyKey    String          @unique
+  provider          PaymentProvider
+  providerTxId      String?
+  leadId            String?         @db.Uuid
+  lead              Lead?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  serviceId         String?         @db.Uuid
+  service           Service?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  planId            String?         @db.Uuid
+  plan              Plan?           @relation(fields: [planId], references: [id], onDelete: SetNull)
+  currency          String          @default("COP")
+  totalAmount       Int
+  depositAmount     Int
+  depositPercentage Int             @default(50)
+  status            PaymentStatus   @default(pending)
+  customerEmail     String
+  customerName      String
+  checkoutUrl       String?
+  metadata          Json?
+  paidAt            DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  deletedAt         DateTime?
+
+  @@index([provider, status])
+  @@index([providerTxId])
+  @@index([leadId])
+  @@index([deletedAt])
+}
+
+model PaymentWebhookEvent {
+  id             String          @id @default(uuid()) @db.Uuid
+  provider       PaymentProvider
+  eventId        String          @unique
+  eventType      String
+  signatureValid Boolean
+  payloadHash    String
+  processedAt    DateTime?
+  createdAt      DateTime        @default(now())
+
+  @@index([provider, createdAt])
+}

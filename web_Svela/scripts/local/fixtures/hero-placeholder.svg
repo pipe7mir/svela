@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+  <circle cx="220" cy="200" r="140" fill="#E9B49B" fill-opacity="0.5"/>
+  <circle cx="560" cy="360" r="160" fill="#EBCB86" fill-opacity="0.45"/>
+  <circle cx="420" cy="180" r="110" fill="#B9C49A" fill-opacity="0.45"/>
+  <text x="400" y="310" text-anchor="middle" fill="#23201D" font-family="serif" font-size="28">
+    Placeholder Hero · sandravela.co [PRUEBA]
+  </text>
+</svg>

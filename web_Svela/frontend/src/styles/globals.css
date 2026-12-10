@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+:root {
+  --bg-linen-base: #f7f4ef;
+  --bg-light-top: #f9f7f3;
+  --bg-light-mid: #f3efe8;
+  --bg-light-bottom: #efece4;
+  --bg-ambient-gradient: linear-gradient(
+    180deg,
+    var(--bg-light-top) 0%,
+    var(--bg-light-mid) 50%,
+    var(--bg-light-bottom) 100%
+  );
+  --halo-sage: rgba(138, 154, 134, 0.12);
+  --halo-sand: rgba(216, 195, 165, 0.15);
+  --glass-surface: rgba(255, 255, 255, 0.65);
+  --glass-surface-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(225, 218, 208, 0.8);
+  --glass-shadow: 0 10px 30px -10px rgba(74, 68, 60, 0.05);
+}
+
+@theme {
+  --color-base: #f7f4ef;
+  --color-ink: #23201d;
+  --color-ink-soft: #4a4540;
+  --color-muted: #625c55;
+  --color-terracota: #c97b5e;
+  --color-terracota-cta: #a9543a;
+  --color-ocre: #d9a441;
+  --color-oliva: #7f8f5a;
+  --color-oliva-text: #4f5c35;
+  --color-blob-terracota: #e9b49b;
+  --color-blob-ocre: #ebcb86;
+  --color-blob-oliva: #b9c49a;
+  --color-crema: #faf6ef;
+  --color-arena: #efe6d8;
+  --color-oliva-dark: #4f5c35;
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-brand: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+
+  --radius-island-lg: 36px;
+  --radius-island-md: 30px;
+  --radius-island-sm: 24px;
+  --radius-cta: 40px;
+
+  --shadow-glass: 0 10px 30px -10px rgba(74, 68, 60, 0.05);
+  --ease-liquid: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@utility glass {
+  background: var(--glass-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 0;
+  box-shadow: var(--glass-shadow);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+@utility glass-strong {
+  background: var(--glass-surface-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 0;
+  box-shadow: var(--glass-shadow);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: rgba(255, 255, 255, 0.95);
+  }
+}
+
+@utility liquid-glass {
+  background: var(--glass-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 0;
+  box-shadow: var(--glass-shadow);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: rgba(255, 255, 255, 0.94);
+  }
+}
+
+@utility liquid-cta {
+  background: linear-gradient(180deg, rgba(185, 98, 70, 0.92) 0%, rgba(169, 84, 58, 0.96) 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(169, 84, 58, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.25s ease;
+  &:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+}
+
+@utility island-interactive {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@utility bg-linen-grain {
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@utility sidebar-sage-gradient {
+  background: linear-gradient(165deg, #2d3b2a 0%, #3f523b 55%, #55694e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px -15px rgba(45, 59, 42, 0.28);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(0, -10px, 0);
+  }
+}
+
+@utility animate-breathe {
+  animation: breathe 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe {
+    animation: none;
+  }
+}
+
+
+/* ── Restaurado: borrado al reescribir este archivo ── */
+
+@utility satin {
+  /* Terracota satinado para el CTA principal y las selecciones */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%);
+  box-shadow: 0 6px 18px rgba(169, 84, 58, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+@utility liquid-transition {
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Subrayado dibujado a mano bajo una palabra del hero */
+@keyframes draw-underline {
+  from {
+    stroke-dashoffset: 260;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hand-underline {
+  stroke-dasharray: 260;
+  animation: draw-underline 0.9s 0.6s ease-out both;
+}
+
+/* Movimiento sutil: sello que gira, franja de palabras y fotos que flotan */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 28s linear infinite;
+}
+
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+
+.float-y {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+.float-y-delay {
+  animation: float-y 7s 1.2s ease-in-out infinite;
+}
+
+/* Halos del fondo (los usa el componente de fondo si aplica) */
+.ambient-halo {
+  position: fixed;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(120px);
+  animation: breathe 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-underline {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .spin-slow,
+  .marquee-track,
+  .float-y,
+  .float-y-delay,
+  .ambient-halo {
+    animation: none;
+  }
+}
+
+/* Fraunces con su eje SOFT: letras redondeadas y cálidas */
+.font-serif {
+  font-variation-settings: 'SOFT' 100;
+}
+
+/* ── Tarjetas con degradado, sin bordes ──
+   El fondo del sitio es uno solo; las tarjetas llevan su propio degradado suave. */
+:root {
+  --card-terracota: linear-gradient(150deg, #f4dccf 0%, #f9ece3 45%, #fffaf6 100%);
+  --card-ocre: linear-gradient(150deg, #f3e2bd 0%, #f8eed8 45%, #fffbf3 100%);
+  --card-oliva: linear-gradient(150deg, #dfe6cf 0%, #edf1e3 45%, #fafbf6 100%);
+  --card-neutral: linear-gradient(160deg, #ffffff 0%, #faf6f0 60%, #f4eee5 100%);
+  --card-shadow: 0 18px 40px -18px rgba(74, 58, 44, 0.18), 0 2px 6px rgba(74, 58, 44, 0.04);
+  --card-shadow-hover: 0 28px 60px -20px rgba(74, 58, 44, 0.26), 0 4px 10px rgba(74, 58, 44, 0.05);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@utility card-base {
+  border: 0;
+  box-shadow: var(--card-shadow), var(--card-highlight);
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.45s ease;
+}
+
+@utility card-lift {
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--card-shadow-hover), var(--card-highlight);
+  }
+}
+
+@utility card-terracota {
+  background-image: var(--card-terracota);
+}
+
+@utility card-ocre {
+  background-image: var(--card-ocre);
+}
+
+@utility card-oliva {
+  background-image: var(--card-oliva);
+}
+
+@utility card-neutral {
+  background-image: var(--card-neutral);
+}
+
+/* Degradado vivo para bloques protagonistas (cierre): se desplaza muy lento */
+@keyframes gradient-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@utility gradient-drift {
+  background-size: 140% 140%;
+  animation: gradient-drift 16s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-drift {
+    animation: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  font-synthesis: none;
+}
+
+body {
+  background-color: var(--bg-linen-base);
+  background-image: var(--bg-ambient-gradient);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  line-height: 1.6;
+}

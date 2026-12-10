@@ -1,0 +1,55 @@
+{
+  "name": "sandravela",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "db:up": "docker compose -f docker/docker-compose.yml up -d",
+    "db:down": "docker compose -f docker/docker-compose.yml down",
+    "local:up": "tsx scripts/local/up.ts",
+    "local:down": "tsx scripts/local/down.ts",
+    "local:reset": "tsx scripts/local/reset.ts",
+    "local:seed": "tsx scripts/local/seed.ts",
+    "local:users": "tsx scripts/local/users.ts",
+    "local:status": "tsx scripts/local/status.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.1",
+    "@commitlint/config-conventional": "^19.6.1",
+    "@sandravela/config": "workspace:*",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.3",
+    "turbo": "^2.4.4"
+  },
+  "lint-staged": {
+    "backend/**/*.ts": [
+      "pnpm --filter @sandravela/api exec eslint --fix",
+      "prettier --write"
+    ],
+    "frontend/**/*.{ts,tsx}": [
+      "pnpm --filter @sandravela/web exec eslint --fix",
+      "prettier --write"
+    ],
+    "packages/contracts/**/*.ts": [
+      "pnpm --filter @sandravela/contracts exec eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css}": [
+      "prettier --write"
+    ]
+  }
+}
